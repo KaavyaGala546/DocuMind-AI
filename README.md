@@ -2,8 +2,9 @@
 
 # DocuMind AI
 
-**Find the structure inside a pile of documents.**
-Upload research papers or articles, and DocuMind groups them into themes, maps how similar they are, pulls out topics, and summarises each cluster. It works in two modes: classical **TF-IDF** and semantic **SBERT** embeddings.
+**Unsupervised document intelligence: find the structure inside a collection of documents**
+
+Upload research papers or articles and DocuMind groups them into themes, maps how similar they are, extracts topics and summarises each cluster, using either lexical TF-IDF features or semantic SBERT embeddings.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
@@ -16,32 +17,66 @@ Upload research papers or articles, and DocuMind groups them into themes, maps h
 
 <img src="docs/demo.gif" alt="DocuMind clustering a corpus: cluster insights, topic keywords and summaries" width="900">
 
-<sub>The demo runs on Streamlit Community Cloud. If it has been idle, click "wake up" and give it a minute.</sub>
+<sub>The demo runs on Streamlit Community Cloud. If it has been idle, select "wake up" and allow about a minute.</sub>
 
 </div>
 
 ---
 
-## What it does
+## Contents
 
-| Tab | Output |
+- [Overview](#overview)
+- [Pipeline](#pipeline)
+- [Lexical and semantic modes](#lexical-and-semantic-modes)
+- [Results](#results)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Limitations](#limitations)
+- [Team](#team)
+
+## Overview
+
+Given a set of unlabelled documents, DocuMind answers three questions without any training data: *which documents belong together, what is each group about, and how close is every document to every other one.*
+
+| View | Output |
 |---|---|
-| **Clusters** | K-Means++ groups documents, with *k* picked automatically by a silhouette-score sweep. Includes a 2-D PCA scatter, cluster cards and keywords. |
+| **Clusters** | K-Means++ groups the documents, with *k* chosen automatically by a silhouette-score sweep. A 2-D PCA projection, cluster cards and keywords. |
 | **Topics** | LDA topic modelling over the corpus. |
-| **Similarity** | A cosine-similarity heatmap across every pair of documents. |
-| **Document Explorer** | Each document with its keywords highlighted, plus an extractive **TextRank** summary (PageRank over sentences). |
+| **Similarity** | Cosine-similarity heatmap for every pair of documents. |
+| **Document explorer** | Each document with its keywords highlighted, plus an extractive TextRank summary (PageRank over sentences). |
 
-Sources: your own `.pdf` / `.txt` uploads, or three bundled corpora: research PDFs, technical articles (quantum computing, cybersecurity, telemedicine), and a *semantic equivalence* demo.
+Input can be your own `.pdf` and `.txt` files or one of three bundled corpora: research PDFs, technical articles (quantum computing, cybersecurity, telemedicine) and a semantic-equivalence demo.
 
-## Why two modes
+## Pipeline
+
+```mermaid
+flowchart TD
+    IN["PDF / TXT upload<br/>or bundled corpus"] --> LOAD["utils.py<br/>text extraction"]
+    LOAD --> PRE["preprocessing.py<br/>sanitise, POS-aware lemmatisation,<br/>stop-word removal (NLTK)"]
+    PRE --> TFIDF["TF-IDF<br/>uni- and bigrams, sublinear tf"]
+    LOAD --> SBERT["SBERT all-MiniLM-L6-v2<br/>chunked encoding of raw text"] --> PCA["PCA"]
+    TFIDF -- "lexical mode" --> X["Feature matrix"]
+    PCA -- "semantic mode" --> X
+    X --> K["Silhouette sweep<br/>k = 2 .. 10"] --> KM["K-Means++ clustering"]
+    X --> SIM["Cosine similarity"]
+    TFIDF --> LDA["LDA topics"]
+    LOAD --> TR["TextRank summaries"]
+    KM --> APP["app.py<br/>Streamlit + Plotly dashboard"]
+    LDA --> APP
+    SIM --> APP
+    TR --> APP
+```
+
+## Lexical and semantic modes
 
 | | TF-IDF (lexical) | SBERT + PCA (semantic) |
 |---|---|---|
-| Represents | Word frequency (bigrams, sublinear tf) | Meaning (`all-MiniLM-L6-v2`, chunk-encoded) |
+| Represents | Word frequency | Meaning (`all-MiniLM-L6-v2`, chunk-encoded) |
 | Strength | Interpretable keywords, fast, feeds LDA | Matches documents that say the same thing in different words |
-| Weakness | Blind to synonyms | Less interpretable |
+| Weakness | Blind to synonyms and paraphrase | Less interpretable |
 
-The **semantic equivalence demo** makes the difference visible. Three reports describe the same shopping event in completely different words. TF-IDF scores them as about 0 similar, and SBERT matches them.
+The **semantic-equivalence demo** makes the difference visible. Three reports describe the same shopping event in entirely different words. TF-IDF rates them as almost unrelated; SBERT groups them together.
 
 ## Results
 
@@ -54,7 +89,7 @@ From the [project report](report.tex):
 | Research PDFs (7 docs) | SBERT + PCA | 0.248 (k=2) | n/a |
 | Research PDFs (7 docs) | TF-IDF | 0.071 (k=2) | n/a |
 
-Both modes separate the three domains correctly. Semantic mode gives far cleaner clusters (silhouette about 6.5× higher). The corpora are small and were written to be domain-distinct, so read these as a validation of the pipeline, not a benchmark.
+Both modes separate the three domains correctly, and semantic mode produces far tighter clusters (silhouette about 6.5 times higher). The corpora are small and deliberately domain-distinct, so these figures validate the pipeline rather than benchmark it.
 
 ## Screenshots
 
@@ -71,22 +106,7 @@ Both modes separate the three domains correctly. Semantic mode gives far cleaner
 </tr>
 </table>
 
-## Pipeline
-
-```
- PDF / TXT ──► preprocessing.py   sanitise, POS-aware lemmatise, stop-words (NLTK)
-                  │
-          ┌───────┴────────┐
-          ▼                ▼
-     TF-IDF           SBERT embeddings ─► PCA
-          └───────┬────────┘
-                  ▼
-           modeling.py      K-Means++ (silhouette sweep for k), LDA, cosine similarity, TextRank
-                  ▼
-             app.py         Streamlit + Plotly dashboard
-```
-
-## Run it locally
+## Getting started
 
 ```bash
 git clone https://github.com/KaavyaGala546/DocuMind-AI.git
@@ -96,7 +116,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The first run downloads the SBERT model (about 90 MB). A dev container config is included for Codespaces.
+The first run downloads the SBERT model (about 90 MB). A dev-container configuration is included for GitHub Codespaces.
 
 ## Project structure
 
@@ -104,10 +124,10 @@ The first run downloads the SBERT model (about 90 MB). A dev container config is
 app.py               Streamlit dashboard
 preprocessing.py     text cleaning and lemmatisation
 modeling.py          vectorisation, clustering, topics, similarity, summarisation
-utils.py             file loading (PDF / TXT)
+utils.py             PDF and TXT loading
 create_corpus.py     builds the bundled technical-article corpus
 research_documents/  bundled corpora
-report.tex           project report (method, evaluation, team)
+report.tex           project report: method, evaluation, team
 ```
 
 Every push is linted with Pylint in GitHub Actions.
@@ -115,12 +135,12 @@ Every push is linted with Pylint in GitHub Actions.
 ## Limitations
 
 - Summaries are extractive, not generated.
-- LDA is weak on very small corpora.
+- LDA is unreliable on very small corpora.
 - Evaluation uses small, curated corpora.
 
 ## Team
 
-Built for the *Intro to GenAI* course. Roles as listed in the project report:
+Built for the *Intro to GenAI* course. Contributions as recorded in the project report:
 
 | Member | Contribution |
 |---|---|
