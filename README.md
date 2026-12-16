@@ -1,230 +1,130 @@
+<div align="center">
+
 # DocuMind AI
 
-> AI-powered research assistant for exploring, clustering, and understanding large document collections.
+**Find the structure inside a pile of documents.**
+Upload research papers or articles, and DocuMind groups them into themes, maps how similar they are, pulls out topics, and summarises each cluster. It works in two modes: classical **TF-IDF** and semantic **SBERT** embeddings.
 
-**Designed to bridge the gap between NLP models and real-world usable systems.**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![Sentence Transformers](https://img.shields.io/badge/SBERT-all--MiniLM--L6--v2-blue)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white)
+[![CI](https://github.com/KaavyaGala546/DocuMind-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/KaavyaGala546/DocuMind-AI/actions/workflows/ci.yml)
 
----
+**[Live demo](https://docu-mind-ai-kaavya.streamlit.app/)** · [Full demo video](assets/screenshots/preview.mp4) · [Project report](report.tex)
 
-## 🚀 Key Impact
+<img src="docs/demo.gif" alt="DocuMind clustering a corpus: cluster insights, topic keywords and summaries" width="900">
 
-- Process and analyze **multi-document datasets efficiently**
-- Reduce manual document exploration time through **semantic similarity and clustering**
-- Enable **faster insight discovery** across research papers and technical documents
-- Integrates multiple NLP techniques into a **single interactive system**
+<sub>The demo runs on Streamlit Community Cloud. If it has been idle, click "wake up" and give it a minute.</sub>
 
-- Tested on multi-document datasets (research papers, technical docs)
-- Enables faster document exploration compared to manual reading workflows
-
----
-
-## Preview
-
-Interactive dashboard showing clustering, similarity heatmap, and topic insights
-
-<p align="center">
-  <a href="assets/screenshots/preview.mp4">
-    <img src="assets/screenshots/livepreview.png" alt="DocuMind Demo" width="800"/>
-  </a>
-</p>
-
-<p align="center">
-  ▶️ Click the image to watch full demo
-</p>
+</div>
 
 ---
 
-## Live Demo
+## What it does
 
-https://docu-mind-ai-kaavya.streamlit.app/
+| Tab | Output |
+|---|---|
+| **Clusters** | K-Means++ groups documents, with *k* picked automatically by a silhouette-score sweep. Includes a 2-D PCA scatter, cluster cards and keywords. |
+| **Topics** | LDA topic modelling over the corpus. |
+| **Similarity** | A cosine-similarity heatmap across every pair of documents. |
+| **Document Explorer** | Each document with its keywords highlighted, plus an extractive **TextRank** summary (PageRank over sentences). |
 
----
+Sources: your own `.pdf` / `.txt` uploads, or three bundled corpora: research PDFs, technical articles (quantum computing, cybersecurity, telemedicine), and a *semantic equivalence* demo.
 
-## 🧠 Overview
+## Why two modes
 
-Unlike typical document chat systems, DocuMind AI focuses on **deep document understanding** — clustering, similarity mapping, and thematic discovery.
+| | TF-IDF (lexical) | SBERT + PCA (semantic) |
+|---|---|---|
+| Represents | Word frequency (bigrams, sublinear tf) | Meaning (`all-MiniLM-L6-v2`, chunk-encoded) |
+| Strength | Interpretable keywords, fast, feeds LDA | Matches documents that say the same thing in different words |
+| Weakness | Blind to synonyms | Less interpretable |
 
-It is an interactive **document intelligence system** that allows users to:
+The **semantic equivalence demo** makes the difference visible. Three reports describe the same shopping event in completely different words. TF-IDF scores them as about 0 similar, and SBERT matches them.
 
-- Explore document collections
-- Identify relationships between documents
-- Extract themes and insights
+## Results
 
-Instead of isolated NLP experiments, this project builds a **complete end-to-end system** combining multiple techniques into a usable workflow.
+From the [project report](report.tex):
 
----
+| Corpus | Mode | Silhouette (k) | Cluster accuracy |
+|---|---|---|---|
+| Technical articles (9 docs) | **SBERT + PCA** | **0.990** (k=3) | 100% |
+| Technical articles (9 docs) | TF-IDF | 0.153 (k=3) | 100% |
+| Research PDFs (7 docs) | SBERT + PCA | 0.248 (k=2) | n/a |
+| Research PDFs (7 docs) | TF-IDF | 0.071 (k=2) | n/a |
 
-## ⚙️ System Architecture
-```
-User Interface (Streamlit)
-        │
-        ▼
-Document Ingestion (PDF / TXT)
-        │
-        ▼
-Preprocessing (cleaning, normalization)
-        │
-        ├───────────────┐
-        ▼               ▼
-TF-IDF Pipeline     SBERT Embeddings
-        │               │
-        └───────┬───────┘
-                ▼
-        Analysis Layer
-   (Clustering, Similarity,
-    Topic Modeling, Summary)
-                │
-                ▼
-        Visualization Layer
-```
+Both modes separate the three domains correctly. Semantic mode gives far cleaner clusters (silhouette about 6.5× higher). The corpora are small and were written to be domain-distinct, so read these as a validation of the pipeline, not a benchmark.
 
----
+## Screenshots
 
-## 🔍 Core Capabilities
+<table>
+<tr>
+<td width="33%"><img src="docs/at150.png" alt="Similarity heatmap"></td>
+<td width="33%"><img src="docs/at190.png" alt="Cluster insights"></td>
+<td width="33%"><img src="docs/at230.png" alt="Topic modelling"></td>
+</tr>
+<tr>
+<td><sub><b>Similarity</b>: cosine matrix</sub></td>
+<td><sub><b>Cluster insights</b>: keywords and summaries</sub></td>
+<td><sub><b>Topics</b>: LDA themes</sub></td>
+</tr>
+</table>
 
-### 📄 Document Processing
-- Multi-file ingestion (PDF + TXT)
-- Robust text preprocessing pipeline
-
-### 🧠 Representation
-- TF-IDF for interpretable keyword analysis
-- SBERT for deep semantic understanding
-
-### 📊 Analysis
-- K-Means clustering for grouping documents
-- Cosine similarity matrix for comparison
-- LDA topic modeling for theme discovery
-- Extractive summarization for quick insights
-
-### 🖥 Interface
-- Interactive Streamlit dashboard
-- Smooth navigation across analysis layers
-
----
-
-## 📌 Example Workflow
-
-**Input**
-- Collection of research papers (PDF/TXT)
-
-**System Processing**
-- Preprocessing → Embedding → Clustering → Topic Modeling
-
-**Output**
-- Semantic clusters of related documents  
-- Topic keywords per cluster  
-- Similarity heatmap  
-- Extractive summaries  
-
----
-
-## ⚖️ TF-IDF vs SBERT
-
-| Aspect | TF-IDF | SBERT |
-|------|--------|------|
-| Type | Lexical | Semantic |
-| Strength | Interpretability | Context understanding |
-| Speed | Fast | Slower |
-| Use Case | Keywords, LDA | Similarity, clustering |
-
----
-
-## 🛠 Tech Stack
-
-**Core**
-- Python
-- Streamlit
-
-**NLP / ML**
-- scikit-learn
-- Sentence Transformers (SBERT)
-- TF-IDF Vectorization
-- K-Means Clustering
-- LDA Topic Modeling
-
-**Visualization**
-- Plotly
-- Pandas
-
----
-
-## 🎯 Use Cases
-
-- Research paper clustering  
-- Literature review acceleration  
-- Technical document comparison  
-- Theme discovery  
-- Knowledge base exploration  
-
----
-
-## 📁 Project Structure
+## Pipeline
 
 ```
-DocuMind-AI/
-├── app.py
-├── preprocessing.py
-├── modeling.py
-├── utils.py
-├── requirements.txt
-├── research_documents/
-└── .github/workflows/
+ PDF / TXT ──► preprocessing.py   sanitise, POS-aware lemmatise, stop-words (NLTK)
+                  │
+          ┌───────┴────────┐
+          ▼                ▼
+     TF-IDF           SBERT embeddings ─► PCA
+          └───────┬────────┘
+                  ▼
+           modeling.py      K-Means++ (silhouette sweep for k), LDA, cosine similarity, TextRank
+                  ▼
+             app.py         Streamlit + Plotly dashboard
 ```
 
----
-
-## Local Setup
+## Run it locally
 
 ```bash
 git clone https://github.com/KaavyaGala546/DocuMind-AI.git
 cd DocuMind-AI
-python -m venv venv
-venv\Scripts\activate   # Windows
-source venv/bin/activate # Mac/Linux
+python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
----
+The first run downloads the SBERT model (about 90 MB). A dev container config is included for Codespaces.
 
-## Design Philosophy
+## Project structure
 
-This project focuses on:
+```
+app.py               Streamlit dashboard
+preprocessing.py     text cleaning and lemmatisation
+modeling.py          vectorisation, clustering, topics, similarity, summarisation
+utils.py             file loading (PDF / TXT)
+create_corpus.py     builds the bundled technical-article corpus
+research_documents/  bundled corpora
+report.tex           project report (method, evaluation, team)
+```
 
-- Build systems, not just isolated models
-- Balance interpretability (TF-IDF) with semantic depth (SBERT)
-- Focus on real-world usability over theoretical complexity
-
----
+Every push is linted with Pylint in GitHub Actions.
 
 ## Limitations
 
-- Summarization is extractive
-- Performance depends on dataset quality
-- LDA less effective on small datasets
+- Summaries are extractive, not generated.
+- LDA is weak on very small corpora.
+- Evaluation uses small, curated corpora.
 
----
+## Team
 
-## Roadmap
+Built for the *Intro to GenAI* course. Roles as listed in the project report:
 
-- Persistent document sessions  
-- Exportable reports  
-- Advanced summarization (abstractive) 
-- Retrieval-based querying (RAG integration)
-- Migration to full-stack architecture  
-
----
-
-## Author
-
-**Kaavya Gala**  
-AI / Full Stack Developer  
-
-GitHub: https://github.com/KaavyaGala546  
-
----
-
-## Final Note
-
-This project is not just about NLP models —
-it is about building systems that make those models usable in real-world workflows.
+| Member | Contribution |
+|---|---|
+| Harshit Shakya | TF-IDF and SBERT pipelines, K-Means clustering, Streamlit UI, GitHub and CI/CD |
+| Kunal Vats | Clustering research, silhouette analysis and validation, PCA visualisation testing, benchmarking |
+| [Kaavya Gala](https://github.com/KaavyaGala546) | Literature review, corpus design and curation, exploratory data analysis, report |
+| Swagato Bauri | NLP preprocessing research, TextRank summarisation testing, QA, documentation |
